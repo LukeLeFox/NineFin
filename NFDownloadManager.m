@@ -1,4 +1,5 @@
 #import "NFDownloadManager.h"
+#import "NFLocalization.h"
 #import <UIKit/UIKit.h>
 
 static NSString * const NFDownloadErrorDomain =
@@ -541,7 +542,7 @@ static NSString * const NFSeasonNotificationOutboxDefaultsKey =
 
             if (![title isKindOfClass:[NSString class]] ||
                 !title.length)
-                title = @"Contenuto";
+                title = NFL(@"Contenuto");
 
             NSURL *destination =
                 [[self downloadsDirectoryURL]
@@ -661,7 +662,7 @@ static NSString * const NFSeasonNotificationOutboxDefaultsKey =
                 @"filename":
                     context.destinationURL.lastPathComponent,
                 @"title":
-                    context.displayTitle ?: @"Contenuto",
+                    context.displayTitle ?: NFL(@"Contenuto"),
                 @"sequence":
                     @(context.queueSequence),
                 @"requestURL":
@@ -735,7 +736,7 @@ static NSString * const NFSeasonNotificationOutboxDefaultsKey =
         ([displayTitle isKindOfClass:[NSString class]] &&
          displayTitle.length)
             ? displayTitle
-            : @"Contenuto";
+            : NFL(@"Contenuto");
 
     NSDictionary *payload = @{
         @"v": @1,
@@ -981,7 +982,7 @@ static NSString * const NFSeasonNotificationOutboxDefaultsKey =
         !displayTitle.length) {
 
         displayTitle =
-            @"Contenuto";
+            NFL(@"Contenuto");
     }
 
 
@@ -1163,7 +1164,7 @@ static NSString * const NFSeasonNotificationOutboxDefaultsKey =
 
     NSString *safeTitle =
         ([title isKindOfClass:[NSString class]] && title.length)
-            ? title : @"Stagione";
+            ? title : NFL(@"Stagione");
 
     NSString *batchID = [[NSUUID UUID] UUIDString];
 
@@ -1406,15 +1407,15 @@ static NSString * const NFSeasonNotificationOutboxDefaultsKey =
 
             if (![title isKindOfClass:[NSString class]] ||
                 !title.length)
-                title = @"Stagione";
+                title = NFL(@"Stagione");
 
             NSString *message = nil;
 
             if (failed.count) {
 
                 message = [NSString stringWithFormat:
-                    @"%@: %lu/%lu episodi scaricati, "
-                     "%lu non completati.",
+                    NFL(@"%@: %lu/%lu episodi scaricati, "
+                     "%lu non completati."),
                     title,
                     (unsigned long)completed.count,
                     (unsigned long)items.count,
@@ -1423,7 +1424,7 @@ static NSString * const NFSeasonNotificationOutboxDefaultsKey =
             } else {
 
                 message = [NSString stringWithFormat:
-                    @"%@: %lu episodi disponibili offline.",
+                    NFL(@"%@: %lu episodi disponibili offline."),
                     title,
                     (unsigned long)completed.count];
             }
@@ -2418,7 +2419,7 @@ static const unsigned long long NFMinimumFreeBytes =
                 code:1
                 userInfo:@{
                     NSLocalizedDescriptionKey:
-                        @"Richiesta download non valida."
+                        NFL(@"Richiesta download non valida.")
                 }];
 
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -2448,7 +2449,7 @@ static const unsigned long long NFMinimumFreeBytes =
                 code:2
                 userInfo:@{
                     NSLocalizedDescriptionKey:
-                        @"Impossibile creare la cartella Download."
+                        NFL(@"Impossibile creare la cartella Download.")
                 }];
 
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -2468,8 +2469,8 @@ static const unsigned long long NFMinimumFreeBytes =
                 code:7
                 userInfo:@{
                     NSLocalizedDescriptionKey:
-                        @"Spazio libero insufficiente: servono "
-                         "almeno 500 MB."
+                        NFL(@"Spazio libero insufficiente: servono "
+                         "almeno 500 MB.")
                 }];
 
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -2493,7 +2494,7 @@ static const unsigned long long NFMinimumFreeBytes =
         ([displayTitle isKindOfClass:[NSString class]] &&
          displayTitle.length)
             ? displayTitle
-            : @"Contenuto";
+            : NFL(@"Contenuto");
 
     context.destinationURL =
         [self localURLForItemId:itemId
@@ -2743,7 +2744,7 @@ static const unsigned long long NFMinimumFreeBytes =
             userInfo:@{
                 NSLocalizedDescriptionKey:
                     [NSString stringWithFormat:
-                        @"Download Jellyfin fallito: HTTP %ld.",
+                        NFL(@"Download Jellyfin fallito: HTTP %ld."),
                         (long)response.statusCode]
             }];
 
@@ -2786,7 +2787,7 @@ static const unsigned long long NFMinimumFreeBytes =
             code:6
             userInfo:@{
                 NSLocalizedDescriptionKey:
-                    @"File locale esistente non valido: non sovrascritto."
+                    NFL(@"File locale esistente non valido: non sovrascritto.")
             }];
 
         return;
@@ -3028,7 +3029,7 @@ static const unsigned long long NFMinimumFreeBytes =
             code:3
             userInfo:@{
                 NSLocalizedDescriptionKey:
-                    @"Il download è terminato senza un file locale valido."
+                    NFL(@"Il download è terminato senza un file locale valido.")
             }];
     }
 
@@ -3125,7 +3126,7 @@ static const unsigned long long NFMinimumFreeBytes =
         NSString *title =
             context.displayTitle.length
                 ? context.displayTitle
-                : @"Contenuto";
+                : NFL(@"Contenuto");
 
         [[NSNotificationCenter defaultCenter]
             postNotificationName:

@@ -8,6 +8,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <AVKit/AVKit.h>
 #import "NFDownloadManager.h"
+#import "NFLocalization.h"
 #import "NFDownloadsController.h"
 
 static NSString *NFServer;
@@ -1446,9 +1447,9 @@ static void NFShowOfflineSyncToast(
 
         toast.text =
             synced == 1
-                ? @"✓ Offline sincronizzato · 1 progresso aggiornato"
+                ? NFL(@"✓ Offline sincronizzato · 1 progresso aggiornato")
                 : [NSString stringWithFormat:
-                    @"✓ Offline sincronizzato · %ld progressi aggiornati",
+                    NFL(@"✓ Offline sincronizzato · %ld progressi aggiornati"),
                     (long)synced];
 
         toast.textAlignment =
@@ -1710,7 +1711,7 @@ typedef void (^NFBackgroundSessionCompletion)();
         initWithFrame:CGRectMake(16, 45,
             self.view.bounds.size.width - 32, 42)];
 
-    heading.text = @"Connetti Jellyfin";
+    heading.text = NFL(@"Connetti Jellyfin");
     heading.font = [UIFont boldSystemFontOfSize:24];
     heading.textColor = [UIColor whiteColor];
     heading.textAlignment = NSTextAlignmentCenter;
@@ -1718,8 +1719,8 @@ typedef void (^NFBackgroundSessionCompletion)();
         UIViewAutoresizingFlexibleWidth;
     [self.view addSubview:heading];
 
-    self.serverField = [self field:@"URL del server" y:108];
-    self.userField = [self field:@"Utente" y:159];
+    self.serverField = [self field:NFL(@"URL del server") y:108];
+    self.userField = [self field:NFL(@"Utente") y:159];
     self.passwordField = [self field:@"Password" y:210];
 
     self.serverField.keyboardType = UIKeyboardTypeURL;
@@ -1753,7 +1754,7 @@ typedef void (^NFBackgroundSessionCompletion)();
     self.loginButton.layer.cornerRadius = 8;
     [self.loginButton setTitleColor:[UIColor whiteColor]
                           forState:UIControlStateNormal];
-    [self.loginButton setTitle:@"Accedi"
+    [self.loginButton setTitle:NFL(@"Accedi")
                      forState:UIControlStateNormal];
     [self.loginButton addTarget:self
         action:@selector(login)
@@ -1795,15 +1796,15 @@ typedef void (^NFBackgroundSessionCompletion)();
     if (!([url.scheme.lowercaseString isEqualToString:@"http"] ||
           [url.scheme.lowercaseString isEqualToString:@"https"]) ||
         !url.host.length) {
-        NFAlert(self, @"Indirizzo non valido",
-            @"Inserisci http:// oppure https:// seguito "
-             "dall'indirizzo del server Jellyfin.");
+        NFAlert(self, NFL(@"Indirizzo non valido"),
+            NFL(@"Inserisci http:// oppure https:// seguito "
+             "dall'indirizzo del server Jellyfin."));
         return;
     }
 
     if (!self.userField.text.length) {
-        NFAlert(self, @"Utente mancante",
-            @"Inserisci il nome utente Jellyfin.");
+        NFAlert(self, NFL(@"Utente mancante"),
+            NFL(@"Inserisci il nome utente Jellyfin."));
         return;
     }
 
@@ -1812,7 +1813,7 @@ typedef void (^NFBackgroundSessionCompletion)();
     NFUser = nil;
 
     self.loginButton.enabled = NO;
-    [self.loginButton setTitle:@"Connessione..."
+    [self.loginButton setTitle:NFL(@"Connessione...")
                      forState:UIControlStateNormal];
 
     NSDictionary *credentials = @{
@@ -1824,7 +1825,7 @@ typedef void (^NFBackgroundSessionCompletion)();
               credentials, ^(id result, NSError *error) {
 
         self.loginButton.enabled = YES;
-        [self.loginButton setTitle:@"Accedi"
+        [self.loginButton setTitle:NFL(@"Accedi")
                          forState:UIControlStateNormal];
 
         NSDictionary *user = [result isKindOfClass:
@@ -1834,9 +1835,9 @@ typedef void (^NFBackgroundSessionCompletion)();
         NSString *userId = user[@"Id"];
 
         if (error || !token.length || !userId.length) {
-            NFAlert(self, @"Accesso fallito",
+            NFAlert(self, NFL(@"Accesso fallito"),
                 error.localizedDescription ?:
-                    @"Risposta di autenticazione non valida.");
+                    NFL(@"Risposta di autenticazione non valida."));
             return;
         }
 
@@ -1866,18 +1867,18 @@ typedef void (^NFBackgroundSessionCompletion)();
 
         if (!sessionOK || !credentialsOK) {
             NSString *message = [NSString stringWithFormat:
-                @"Salvataggio Keychain non verificato.\n"
+                NFL(@"Salvataggio Keychain non verificato.\n"
                  @"Sessione: %d\nCredenziali: %d\n"
                  @"Lettura sessione: %@\n"
-                 @"Lettura credenziali: %@",
+                 @"Lettura credenziali: %@"),
                 (int)NFSessionSaveStatus,
                 (int)NFCredentialsSaveStatus,
-                sessionOK ? @"OK" : @"ERRORE",
-                credentialsOK ? @"OK" : @"ERRORE"];
+                sessionOK ? @"OK" : NFL(@"ERRORE"),
+                credentialsOK ? @"OK" : NFL(@"ERRORE")];
 
             dispatch_async(dispatch_get_main_queue(), ^{
                 NFAlert(app.window.rootViewController,
-                    @"Diagnostica Keychain", message);
+                    NFL(@"Diagnostica Keychain"), message);
             });
         }
     });
@@ -1914,7 +1915,7 @@ typedef void (^NFBackgroundSessionCompletion)();
     if (!self.parentId) {
         self.navigationItem.leftBarButtonItem =
             [[UIBarButtonItem alloc]
-                initWithTitle:@"Esci"
+                initWithTitle:NFL(@"Esci")
                 style:UIBarButtonItemStylePlain
                 target:self action:@selector(logout)];
     }
@@ -1980,7 +1981,7 @@ static const NSInteger NFLibraryPageSize = 100;
                     showLogin];
                 return;
             }
-            NFAlert(self, @"Errore catalogo",
+            NFAlert(self, NFL(@"Errore catalogo"),
                 error.localizedDescription);
             return;
         }
@@ -2030,14 +2031,14 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
 
     NSDictionary *item = self.items[indexPath.row];
     NSString *itemId = item[@"Id"];
-    NSString *type = item[@"Type"] ?: @"Contenuto";
+    NSString *type = item[@"Type"] ?: NFL(@"Contenuto");
 
     cell.backgroundColor = NFBG();
     cell.textLabel.textColor = [UIColor whiteColor];
     cell.detailTextLabel.textColor = NFSecondary();
     cell.tintColor = NFAccent();
 
-    cell.textLabel.text = item[@"Name"] ?: @"Senza titolo";
+    cell.textLabel.text = item[@"Name"] ?: NFL(@"Senza titolo");
 
     NSNumber *year = item[@"ProductionYear"];
     cell.detailTextLabel.text = year
@@ -2132,7 +2133,7 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
         NFLibraryController *next =
             [[NFLibraryController alloc]
                 initWithParent:itemId
-                title:item[@"Name"] ?: @"Contenuti"];
+                title:item[@"Name"] ?: NFL(@"Contenuti")];
 
         [self.navigationController
             pushViewController:next animated:YES];
@@ -2278,7 +2279,7 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
               ^(id result, NSError *error) {
 
         if (error) {
-            NFAlert(self, @"Errore riproduzione",
+            NFAlert(self, NFL(@"Errore riproduzione"),
                 error.localizedDescription);
             return;
         }
@@ -2286,8 +2287,8 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
         NSArray *sources = result[@"MediaSources"];
         if (![sources isKindOfClass:[NSArray class]] ||
             !sources.count) {
-            NFAlert(self, @"Nessuna sorgente",
-                @"Jellyfin non ha restituito sorgenti multimediali.");
+            NFAlert(self, NFL(@"Nessuna sorgente"),
+                NFL(@"Jellyfin non ha restituito sorgenti multimediali."));
             return;
         }
 
@@ -2296,10 +2297,10 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
 
         if (![stream isKindOfClass:[NSString class]] ||
             !stream.length) {
-            NFAlert(self, @"Transcodifica non disponibile",
-                @"Jellyfin non ha restituito uno stream "
+            NFAlert(self, NFL(@"Transcodifica non disponibile"),
+                NFL(@"Jellyfin non ha restituito uno stream "
                  "compatibile. Verifica i permessi di transcodifica "
-                 "e il profilo del server.");
+                 "e il profilo del server."));
             return;
         }
 
@@ -2308,9 +2309,9 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
 
         if (!url || ![url.host.lowercaseString
                 isEqualToString:serverURL.host.lowercaseString]) {
-            NFAlert(self, @"URL non valido",
-                @"Il server ha restituito uno stream "
-                 "su un host differente.");
+            NFAlert(self, NFL(@"URL non valido"),
+                NFL(@"Il server ha restituito uno stream "
+                 "su un host differente."));
             return;
         }
 
@@ -2982,11 +2983,11 @@ NFNotifyDownloadCompleted(NSString *title) {
         ([title isKindOfClass:[NSString class]] &&
          title.length)
             ? title
-            : @"Contenuto";
+            : NFL(@"Contenuto");
 
     NSString *message =
         [NSString stringWithFormat:
-            @"Download completato: %@",
+            NFL(@"Download completato: %@"),
             safeTitle];
 
 
@@ -3026,7 +3027,7 @@ NFNotifyDownloadCompleted(NSString *title) {
             message;
 
         notification.alertAction =
-            @"Apri NineFin";
+            NFL(@"Apri NineFin");
 
         notification.hasAction =
             YES;
@@ -3110,7 +3111,7 @@ static BOOL NFNotifySeasonBatchSummary(
         [[UILocalNotification alloc] init];
 
     notification.alertBody = message;
-    notification.alertAction = @"Apri NineFin";
+    notification.alertAction = NFL(@"Apri NineFin");
     notification.hasAction = YES;
     notification.soundName =
         UILocalNotificationDefaultSoundName;
@@ -3551,7 +3552,7 @@ NFEnqueueOriginalDownloadForItem(
                 code:4
                 userInfo:@{
                     NSLocalizedDescriptionKey:
-                        @"URL Jellyfin non valida."
+                        NFL(@"URL Jellyfin non valida.")
                 }];
 
 
@@ -3602,7 +3603,7 @@ NFEnqueueOriginalDownloadForItem(
         !title.length) {
 
         title =
-            @"Contenuto";
+            NFL(@"Contenuto");
     }
 
 
@@ -4075,7 +4076,7 @@ NFEnqueueOriginalDownloadForItem(
     if (!items.count) {
         UILabel *empty = [[UILabel alloc]
             initWithFrame:CGRectMake(16, 20, width - 32, 35)];
-        empty.text = @"Nessun contenuto da riprendere";
+        empty.text = NFL(@"Nessun contenuto da riprendere");
         empty.font = [UIFont systemFontOfSize:14];
         empty.textColor = NFSecondary();
         [scroll addSubview:empty];
@@ -4135,7 +4136,7 @@ NFEnqueueOriginalDownloadForItem(
             [card addSubview:track];
         }
 
-        NSString *name = item[@"Name"] ?: @"Contenuto";
+        NSString *name = item[@"Name"] ?: NFL(@"Contenuto");
 
         if ([item[@"Type"] isEqualToString:@"Episode"] &&
             [item[@"SeriesName"] isKindOfClass:[NSString class]]) {
@@ -4175,19 +4176,19 @@ NFEnqueueOriginalDownloadForItem(
     CGFloat y = 12;
 
     y = [self addRail:self.resumeItems ?: @[]
-               title:@"Continua a guardare"
+               title:NFL(@"Continua a guardare")
                 kind:0 header:header y:y];
 
     y = [self addRail:self.nextItems ?: @[]
-               title:@"Prossimo"
+               title:NFL(@"Prossimo")
                 kind:1 header:header y:y];
 
     y = [self addRail:self.recentMovies ?: @[]
-               title:@"Film recenti"
+               title:NFL(@"Film recenti")
                 kind:2 header:header y:y];
 
     y = [self addRail:self.recentSeries ?: @[]
-               title:@"Serie recenti"
+               title:NFL(@"Serie recenti")
                 kind:3 header:header y:y];
 
     header.frame = CGRectMake(0, 0, width, y + 8);
@@ -4258,7 +4259,7 @@ NFEnqueueOriginalDownloadForItem(
     NFLibraryController *next =
         [[NFLibraryController alloc]
             initWithParent:itemId
-            title:item[@"Name"] ?: @"Contenuti"];
+            title:item[@"Name"] ?: NFL(@"Contenuti")];
 
     [self.navigationController
         pushViewController:next animated:YES];
@@ -4286,7 +4287,7 @@ NFEnqueueOriginalDownloadForItem(
 
 - (NSString *)tableView:(UITableView *)tableView
  titleForHeaderInSection:(NSInteger)section {
-    return @"LE TUE LIBRERIE";
+    return NFL(@"LE TUE LIBRERIE");
 }
 
 - (void)tableView:(UITableView *)tableView
@@ -4327,10 +4328,10 @@ NFEnqueueOriginalDownloadForItem(
 - (NSString *)tableView:(UITableView *)table
  titleForHeaderInSection:(NSInteger)section {
     switch (section) {
-        case 0: return @"SERVER ATTIVO";
-        case 1: return @"CAMBIA SERVER";
-        case 2: return @"PREDEFINITO ALL'AVVIO";
-        default: return @"GESTIONE";
+        case 0: return NFL(@"SERVER ATTIVO");
+        case 1: return NFL(@"CAMBIA SERVER");
+        case 2: return NFL(@"PREDEFINITO ALL'AVVIO");
+        default: return NFL(@"GESTIONE");
     }
 }
 
@@ -4363,11 +4364,11 @@ NFEnqueueOriginalDownloadForItem(
         stringForKey:@"NineFin.DefaultServer"];
 
     if (path.section == 0) {
-        cell.textLabel.text = NFServer ?: @"Nessuno";
+        cell.textLabel.text = NFServer ?: NFL(@"Nessuno");
         cell.detailTextLabel.text =
-            NFToken.length ? @"Sessione salvata" : @"Accesso richiesto";
+            NFToken.length ? NFL(@"Sessione salvata") : NFL(@"Accesso richiesto");
     } else if (path.section == 3) {
-        cell.textLabel.text = @"＋ Aggiungi server";
+        cell.textLabel.text = NFL(@"＋ Aggiungi server");
         cell.textLabel.textColor = NFAccent();
     } else if (path.row < servers.count) {
         NSString *url = servers[path.row];
@@ -4416,8 +4417,8 @@ NFEnqueueOriginalDownloadForItem(
     if (path.section != 3) return;
 
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:@"Aggiungi server"
-        message:@"Inserisci l'URL completo di Jellyfin."
+        alertControllerWithTitle:NFL(@"Aggiungi server")
+        message:NFL(@"Inserisci l'URL completo di Jellyfin.")
         preferredStyle:UIAlertControllerStyleAlert];
 
     [alert addTextFieldWithConfigurationHandler:
@@ -4431,11 +4432,11 @@ NFEnqueueOriginalDownloadForItem(
         }];
 
     [alert addAction:[UIAlertAction
-        actionWithTitle:@"Annulla"
+        actionWithTitle:NFL(@"Annulla")
         style:UIAlertActionStyleCancel handler:nil]];
 
     [alert addAction:[UIAlertAction
-        actionWithTitle:@"Salva e accedi"
+        actionWithTitle:NFL(@"Salva e accedi")
         style:UIAlertActionStyleDefault
         handler:^(UIAlertAction *action) {
             NSString *url =
@@ -4448,8 +4449,8 @@ NFEnqueueOriginalDownloadForItem(
                     isEqualToString:@"http"] ||
                   [parsed.scheme.lowercaseString
                     isEqualToString:@"https"])) {
-                NFAlert(self, @"URL non valido",
-                    @"Utilizza http:// oppure https://.");
+                NFAlert(self, NFL(@"URL non valido"),
+                    NFL(@"Utilizza http:// oppure https://."));
                 return;
             }
 
@@ -4478,7 +4479,7 @@ NFEnqueueOriginalDownloadForItem(
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    self.title = @"Personalizza home";
+    self.title = NFL(@"Personalizza home");
     self.tableView.backgroundColor = NFBG();
     self.tableView.separatorColor = NFPanel();
     self.tableView.tableFooterView = [[UIView alloc] init];
@@ -4492,7 +4493,7 @@ NFEnqueueOriginalDownloadForItem(
 
 - (NSString *)tableView:(UITableView *)tableView
  titleForHeaderInSection:(NSInteger)section {
-    return @"SEZIONI DELLA DASHBOARD";
+    return NFL(@"SEZIONI DELLA DASHBOARD");
 }
 
 - (void)tableView:(UITableView *)tableView
@@ -4513,9 +4514,9 @@ NFEnqueueOriginalDownloadForItem(
 
     NSArray *titles = @[
         @"Continua a guardare",
-        @"Prossimo",
-        @"Film recenti",
-        @"Serie recenti"
+        NFL(@"Prossimo"),
+        NFL(@"Film recenti"),
+        NFL(@"Serie recenti")
     ];
 
     UITableViewCell *cell = [[UITableViewCell alloc]
@@ -4567,7 +4568,7 @@ NFEnqueueOriginalDownloadForItem(
 
 - (instancetype)initWithFavorites:(BOOL)favorites {
     self = [super initWithParent:@"__discovery__"
-                           title:favorites ? @"Preferiti" : @"Ricerca"];
+                           title:favorites ? NFL(@"Preferiti") : NFL(@"Ricerca")];
     if (self) self.favoritesOnly = favorites;
     return self;
 }
@@ -4581,7 +4582,7 @@ NFEnqueueOriginalDownloadForItem(
                 0, 0, self.view.bounds.size.width, 52)];
 
         self.nfSearchBar.delegate = self;
-        self.nfSearchBar.placeholder = @"Cerca film, serie, episodi";
+        self.nfSearchBar.placeholder = NFL(@"Cerca film, serie, episodi");
         self.nfSearchBar.barStyle = UIBarStyleBlack;
         self.nfSearchBar.barTintColor = NFPanel();
         self.nfSearchBar.tintColor = NFAccent();
@@ -4663,7 +4664,7 @@ NFEnqueueOriginalDownloadForItem(
         self.items = @[];
         [self.tableView reloadData];
         [self showEmpty:
-            @"Digita almeno due caratteri per cercare."];
+            NFL(@"Digita almeno due caratteri per cercare.")];
         return;
     }
 
@@ -4719,9 +4720,9 @@ NFEnqueueOriginalDownloadForItem(
                         [UIApplication sharedApplication].delegate
                         showLogin];
                 } else {
-                    NFAlert(vc, @"Errore Jellyfin",
+                    NFAlert(vc, NFL(@"Errore Jellyfin"),
                         error.localizedDescription ?:
-                            @"Richiesta fallita");
+                            NFL(@"Richiesta fallita"));
                 }
                 return;
             }
@@ -4737,8 +4738,8 @@ NFEnqueueOriginalDownloadForItem(
             [vc.tableView reloadData];
 
             [vc showEmpty:vc.favoritesOnly
-                ? @"Nessun preferito da mostrare."
-                : @"Nessun risultato trovato."];
+                ? NFL(@"Nessun preferito da mostrare.")
+                : NFL(@"Nessun risultato trovato.")];
         });
 }
 
@@ -4806,15 +4807,15 @@ NFEnqueueOriginalDownloadForItem(
  cellForRowAtIndexPath:(NSIndexPath *)index {
     NSArray *titles = @[
         @"Home",
-        @"Ricerca",
-        @"Preferiti",
-        @"Scaricati",
-        @"Personalizza home",
-        @"Server e predefinito",
-        @"Aggiungi server",
-        @"Scansiona librerie",
-        @"Qualità streaming",
-        @"Disconnetti"
+        NFL(@"Ricerca"),
+        NFL(@"Preferiti"),
+        NFL(@"Scaricati"),
+        NFL(@"Personalizza home"),
+        NFL(@"Server e predefinito"),
+        NFL(@"Aggiungi server"),
+        NFL(@"Scansiona librerie"),
+        NFL(@"Qualità streaming"),
+        NFL(@"Disconnetti")
     ];
 
     UITableViewCell *cell = [[UITableViewCell alloc]
@@ -4901,21 +4902,21 @@ NFEnqueueOriginalDownloadForItem(
 
         if (selection == 4) {
             NSString *message = [NSString stringWithFormat:
-                @"Vuoi avviare una nuova scansione delle "
-                 @"librerie Jellyfin sul server attivo?\n\n%@",
-                NFServer ?: @"Nessun server"];
+                NFL(@"Vuoi avviare una nuova scansione delle "
+                 @"librerie Jellyfin sul server attivo?\n\n%@"),
+                NFServer ?: NFL(@"Nessun server")];
 
             UIAlertController *confirm = [UIAlertController
-                alertControllerWithTitle:@"Scansione librerie"
+                alertControllerWithTitle:NFL(@"Scansione librerie")
                 message:message
                 preferredStyle:UIAlertControllerStyleAlert];
 
             [confirm addAction:[UIAlertAction
-                actionWithTitle:@"Annulla"
+                actionWithTitle:NFL(@"Annulla")
                 style:UIAlertActionStyleCancel handler:nil]];
 
             [confirm addAction:[UIAlertAction
-                actionWithTitle:@"Avvia scansione"
+                actionWithTitle:NFL(@"Avvia scansione")
                 style:UIAlertActionStyleDestructive
                 handler:^(UIAlertAction *action) {
 
@@ -4929,22 +4930,22 @@ NFEnqueueOriginalDownloadForItem(
                             if (error.code == 401 ||
                                 error.code == 403) {
                                 detail =
-                                    @"Jellyfin richiede "
+                                    NFL(@"Jellyfin richiede "
                                      @"un account amministratore "
-                                     @"per avviare la scansione.";
+                                     @"per avviare la scansione.");
                             }
 
                             NFAlert(host,
-                                @"Scansione non avviata",
-                                detail ?: @"Errore sconosciuto");
+                                NFL(@"Scansione non avviata"),
+                                detail ?: NFL(@"Errore sconosciuto"));
                             return;
                         }
 
                         NFAlert(host,
-                            @"Richiesta accettata",
-                            @"Jellyfin ha ricevuto la richiesta "
+                            NFL(@"Richiesta accettata"),
+                            NFL(@"Jellyfin ha ricevuto la richiesta "
                              @"di scansione. L'operazione "
-                             @"continua sul server.");
+                             @"continua sul server."));
                     });
                 }]];
 
@@ -4961,8 +4962,8 @@ NFEnqueueOriginalDownloadForItem(
 
             NSArray *names = @[
                 @"0,8 Mbps",
-                @"1,5 Mbps",
-                @"2,5 Mbps",
+                NFL(@"1,5 Mbps"),
+                NFL(@"2,5 Mbps"),
                 @"4 Mbps"
             ];
 
@@ -4980,7 +4981,7 @@ NFEnqueueOriginalDownloadForItem(
                 [[NFChoiceController alloc]
                     initWithStyle:UITableViewStyleGrouped];
 
-            picker.title = @"Qualità streaming";
+            picker.title = NFL(@"Qualità streaming");
             picker.entries = choices;
             picker.current = @(NFStreamingBitrate());
 
@@ -5144,7 +5145,7 @@ NFEnqueueOriginalDownloadForItem(
 
     if (![name isKindOfClass:[NSString class]] ||
         !name.length)
-        name = @"Sconosciuta";
+        name = NFL(@"Sconosciuta");
 
     return [NSString stringWithFormat:@"%@ (#%@)",
         name, track[@"Index"] ?: @"?"];
@@ -5156,10 +5157,10 @@ NFEnqueueOriginalDownloadForItem(
         index = NFDefaultSubtitleChoice();
 
     if (!index)
-        return @"Automatica";
+        return NFL(@"Automatica");
 
     if (index.integerValue == -1)
-        return @"Disattivati";
+        return NFL(@"Disattivati");
 
     for (NSDictionary *track in self.nfStreams) {
         if ([track[@"Type"] isEqualToString:type] &&
@@ -5167,13 +5168,13 @@ NFEnqueueOriginalDownloadForItem(
             return [self nfTrackName:track];
     }
 
-    return @"Traccia scelta";
+    return NFL(@"Traccia scelta");
 }
 
 - (void)nfChoose:(NSString *)type {
     if (!self.nfSourceId.length) {
-        NFAlert(self, @"Tracce non caricate",
-            @"Attendi il caricamento dei dettagli.");
+        NFAlert(self, NFL(@"Tracce non caricate"),
+            NFL(@"Attendi il caricamento dei dettagli."));
         return;
     }
 
@@ -5181,13 +5182,13 @@ NFEnqueueOriginalDownloadForItem(
 
     NSMutableArray *entries =
         [NSMutableArray arrayWithObject:@{
-            @"title": @"Automatica",
+            @"title": NFL(@"Automatica"),
             @"value": @(-2)
         }];
 
     if (sub) {
         [entries addObject:@{
-            @"title": @"Disattivati",
+            @"title": NFL(@"Disattivati"),
             @"value": @(-1)
         }];
     }
@@ -5208,7 +5209,7 @@ NFEnqueueOriginalDownloadForItem(
         [[NFChoiceController alloc]
             initWithStyle:UITableViewStyleGrouped];
 
-    picker.title = sub ? @"Sottotitoli" : @"Audio";
+    picker.title = sub ? NFL(@"Sottotitoli") : @"Audio";
     picker.entries = entries;
     picker.current =
         (sub ? (self.nfSubtitle ?: NFDefaultSubtitleChoice())
@@ -5274,7 +5275,7 @@ NFEnqueueOriginalDownloadForItem(
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    self.title = self.item[@"Name"] ?: @"Dettagli";
+    self.title = self.item[@"Name"] ?: NFL(@"Dettagli");
 
     self.tableView.backgroundColor = NFBG();
     self.tableView.separatorColor = NFPanel();
@@ -5361,7 +5362,7 @@ NFEnqueueOriginalDownloadForItem(
         }
 
         vc.item = result;
-        vc.title = result[@"Name"] ?: @"Dettagli";
+        vc.title = result[@"Name"] ?: NFL(@"Dettagli");
         [vc renderHeader];
         [vc nfLoadTracks];
     });
@@ -5483,12 +5484,12 @@ NFEnqueueOriginalDownloadForItem(
 
     self.headerWidth = width;
 
-    NSString *name = self.item[@"Name"] ?: @"Contenuto";
+    NSString *name = self.item[@"Name"] ?: NFL(@"Contenuto");
     NSString *overview = self.item[@"Overview"];
 
     if (![overview isKindOfClass:[NSString class]] ||
         !overview.length)
-        overview = @"Nessuna trama disponibile.";
+        overview = NFL(@"Nessuna trama disponibile.");
 
     UIView *header = [[UIView alloc]
         initWithFrame:CGRectMake(0, 0, width, 250)];
@@ -5560,7 +5561,7 @@ NFEnqueueOriginalDownloadForItem(
     UILabel *overviewTitle = [[UILabel alloc]
         initWithFrame:CGRectMake(16, 190, width - 32, 25)];
 
-    overviewTitle.text = @"Trama";
+    overviewTitle.text = NFL(@"Trama");
     overviewTitle.font = [UIFont boldSystemFontOfSize:18];
     overviewTitle.textColor = [UIColor whiteColor];
 
@@ -5626,12 +5627,12 @@ NFEnqueueOriginalDownloadForItem(
 
         if (offlineAvailable) {
             label = position > 0
-                ? @"▶  Riprendi offline"
-                : @"▶  Riproduci offline";
+                ? NFL(@"▶  Riprendi offline")
+                : NFL(@"▶  Riproduci offline");
         } else {
             label = position > 0
-                ? @"▶  Riprendi"
-                : @"▶  Riproduci";
+                ? NFL(@"▶  Riprendi")
+                : NFL(@"▶  Riproduci");
         }
 
         [play setTitle:label forState:UIControlStateNormal];
@@ -5775,13 +5776,13 @@ NFEnqueueOriginalDownloadForItem(
                 if (queued) {
 
                     downloadTitle =
-                        @"↓ In attesa · Annulla";
+                        NFL(@"↓ In attesa · Annulla");
 
                 } else {
 
                     downloadTitle =
                         [NSString stringWithFormat:
-                            @"↓ Download in corso · %ld%% · Annulla",
+                            NFL(@"↓ Download in corso · %ld%% · Annulla"),
                             (long)self.nfDownloadPercent];
 
                     download.contentEdgeInsets =
@@ -5791,11 +5792,11 @@ NFEnqueueOriginalDownloadForItem(
 
             } else if (downloaded) {
                 downloadTitle =
-                    @"✓ Scaricato · Tocca per eliminare";
+                    NFL(@"✓ Scaricato · Tocca per eliminare");
 
             } else {
                 downloadTitle =
-                    @"↓ Scarica originale";
+                    NFL(@"↓ Scarica originale");
             }
 
             [download setTitle:downloadTitle
@@ -5870,8 +5871,8 @@ NFEnqueueOriginalDownloadForItem(
         [self.item[@"UserData"][@"IsFavorite"] boolValue];
 
     [favorite setTitle:(active
-        ? @"★ Rimuovi dai preferiti"
-        : @"☆ Aggiungi ai preferiti")
+        ? NFL(@"★ Rimuovi dai preferiti")
+        : NFL(@"☆ Aggiungi ai preferiti"))
         forState:UIControlStateNormal];
 
     [favorite setTitleColor:NFAccent()
@@ -5933,15 +5934,15 @@ NFEnqueueOriginalDownloadForItem(
         UIAlertController *alert =
             [UIAlertController
                 alertControllerWithTitle:
-                    @"Elimina download"
+                    NFL(@"Elimina download")
                 message:
-                    @"Vuoi eliminare la copia offline di questo contenuto?"
+                    NFL(@"Vuoi eliminare la copia offline di questo contenuto?")
                 preferredStyle:
                     UIAlertControllerStyleAlert];
 
         [alert addAction:
             [UIAlertAction
-                actionWithTitle:@"Annulla"
+                actionWithTitle:NFL(@"Annulla")
                 style:UIAlertActionStyleCancel
                 handler:nil]];
 
@@ -5950,7 +5951,7 @@ NFEnqueueOriginalDownloadForItem(
 
         [alert addAction:
             [UIAlertAction
-                actionWithTitle:@"Elimina"
+                actionWithTitle:NFL(@"Elimina")
                 style:UIAlertActionStyleDestructive
                 handler:^(UIAlertAction *action) {
 
@@ -5972,9 +5973,9 @@ NFEnqueueOriginalDownloadForItem(
 
                     if (!removed) {
                         NFAlert(vc,
-                            @"Errore eliminazione",
+                            NFL(@"Errore eliminazione"),
                             error.localizedDescription ?:
-                                @"Impossibile eliminare il file.");
+                                NFL(@"Impossibile eliminare il file."));
                         return;
                     }
 
@@ -6035,7 +6036,7 @@ NFEnqueueOriginalDownloadForItem(
                 if (totalBytesExpectedToWrite <= 0) {
                     [vc.nfDownloadButton
                         setTitle:
-                            @"↓ Download in corso · Annulla"
+                            NFL(@"↓ Download in corso · Annulla")
                         forState:UIControlStateNormal];
 
                     return;
@@ -6080,7 +6081,7 @@ NFEnqueueOriginalDownloadForItem(
 
                     NSString *title =
                         [NSString stringWithFormat:
-                            @"↓ Download in corso · %ld%% · Annulla",
+                            NFL(@"↓ Download in corso · %ld%% · Annulla"),
                             (long)percent];
 
                     [vc.nfDownloadButton
@@ -6135,7 +6136,7 @@ NFEnqueueOriginalDownloadForItem(
 
                     NFAlert(
                         vc,
-                        @"Download fallito",
+                        NFL(@"Download fallito"),
                         error.localizedDescription);
 
                     return;
@@ -6198,7 +6199,7 @@ NFEnqueueOriginalDownloadForItem(
                 return;
 
             if (error) {
-                NFAlert(vc, @"Preferiti",
+                NFAlert(vc, NFL(@"Preferiti"),
                     error.localizedDescription);
                 return;
             }
@@ -6339,8 +6340,8 @@ NFEnqueueOriginalDownloadForItem(
      */
     if (!self.playerOwner) {
         NFAlert(self,
-            @"Player non disponibile",
-            @"Torna alla libreria e riapri il contenuto.");
+            NFL(@"Player non disponibile"),
+            NFL(@"Torna alla libreria e riapri il contenuto."));
         return;
     }
 
@@ -6376,7 +6377,7 @@ NFEnqueueOriginalDownloadForItem(
             return;
 
         if (error) {
-            NFAlert(vc, @"Errore stagioni",
+            NFAlert(vc, NFL(@"Errore stagioni"),
                 error.localizedDescription);
             return;
         }
@@ -6438,7 +6439,7 @@ NFEnqueueOriginalDownloadForItem(
             return;
 
         if (error) {
-            NFAlert(vc, @"Errore episodi",
+            NFAlert(vc, NFL(@"Errore episodi"),
                 error.localizedDescription);
             return;
         }
@@ -6674,8 +6675,8 @@ NFEnqueueOriginalDownloadForItem(
 
         NFAlert(
             self,
-            @"Scarica stagione",
-            @"Nessun episodio disponibile.");
+            NFL(@"Scarica stagione"),
+            NFL(@"Nessun episodio disponibile."));
 
         return;
     }
@@ -6703,17 +6704,17 @@ NFEnqueueOriginalDownloadForItem(
 
             NFAlert(
                 self,
-                @"Download già in coda",
-                @"Tutti gli episodi mancanti "
-                 "sono già nella coda download.");
+                NFL(@"Download già in coda"),
+                NFL(@"Tutti gli episodi mancanti "
+                 "sono già nella coda download."));
 
         } else {
 
             NFAlert(
                 self,
-                @"Stagione offline",
-                @"Tutti gli episodi della stagione "
-                 "sono già disponibili offline.");
+                NFL(@"Stagione offline"),
+                NFL(@"Tutti gli episodi della stagione "
+                 "sono già disponibili offline."));
         }
 
         return;
@@ -6731,15 +6732,15 @@ NFEnqueueOriginalDownloadForItem(
         !seasonName.length) {
 
         seasonName =
-            @"questa stagione";
+            NFL(@"questa stagione");
     }
 
 
     NSString *message =
         [NSString stringWithFormat:
-            @"%@\n\n"
+            NFL(@"%@\n\n"
              "%lu episodi verranno aggiunti alla coda.\n"
-             "%ld già offline · %ld in corso · %ld già in coda",
+             "%ld già offline · %ld in corso · %ld già in coda"),
             seasonName,
             (unsigned long)missing.count,
             (long)offline,
@@ -6750,7 +6751,7 @@ NFEnqueueOriginalDownloadForItem(
     UIAlertController *confirm =
         [UIAlertController
             alertControllerWithTitle:
-                @"Scarica episodi mancanti"
+                NFL(@"Scarica episodi mancanti")
             message:
                 message
             preferredStyle:
@@ -6759,7 +6760,7 @@ NFEnqueueOriginalDownloadForItem(
 
     [confirm addAction:
         [UIAlertAction
-            actionWithTitle:@"Annulla"
+            actionWithTitle:NFL(@"Annulla")
             style:UIAlertActionStyleCancel
             handler:nil]];
 
@@ -6770,7 +6771,7 @@ NFEnqueueOriginalDownloadForItem(
 
     [confirm addAction:
         [UIAlertAction
-            actionWithTitle:@"Scarica"
+            actionWithTitle:NFL(@"Scarica")
             style:UIAlertActionStyleDefault
             handler:^(UIAlertAction *action) {
 
@@ -6799,7 +6800,7 @@ NFEnqueueOriginalDownloadForItem(
 
                 NSString *seriesName =
                     [vc.item[@"Name"] isKindOfClass:[NSString class]]
-                        ? vc.item[@"Name"] : @"Serie";
+                        ? vc.item[@"Name"] : NFL(@"Serie");
 
                 NSString *batchTitle =
                     [NSString stringWithFormat:
@@ -6842,15 +6843,15 @@ NFEnqueueOriginalDownloadForItem(
 
                 NSString *resultMessage =
                     added == 1
-                        ? @"1 episodio aggiunto alla coda."
+                        ? NFL(@"1 episodio aggiunto alla coda.")
                         : [NSString stringWithFormat:
-                            @"%ld episodi aggiunti alla coda.",
+                            NFL(@"%ld episodi aggiunti alla coda."),
                             (long)added];
 
 
                 NFAlert(
                     vc,
-                    @"Download accodati",
+                    NFL(@"Download accodati"),
                     resultMessage);
             }]];
 
@@ -6882,7 +6883,7 @@ NFEnqueueOriginalDownloadForItem(
 
 - (NSString *)tableView:(UITableView *)table
  titleForHeaderInSection:(NSInteger)section {
-    return section == 0 ? @"STAGIONI" : @"EPISODI";
+    return section == 0 ? NFL(@"STAGIONI") : NFL(@"EPISODI");
 }
 
 - (void)tableView:(UITableView *)table
@@ -6916,7 +6917,7 @@ NFEnqueueOriginalDownloadForItem(
         NSDictionary *season = self.seasons[path.row];
 
         cell.textLabel.text =
-            season[@"Name"] ?: @"Stagione";
+            season[@"Name"] ?: NFL(@"Stagione");
 
         BOOL selected =
             [season[@"Id"] isEqualToString:self.seasonId];
@@ -6956,18 +6957,18 @@ NFEnqueueOriginalDownloadForItem(
 
             cell.textLabel.text =
                 missing > 0
-                    ? @"↓ Scarica episodi mancanti"
+                    ? NFL(@"↓ Scarica episodi mancanti")
                     : ((active + queued) > 0
-                        ? @"↓ Download stagione in corso"
-                        : @"✓ Stagione disponibile offline");
+                        ? NFL(@"↓ Download stagione in corso")
+                        : NFL(@"✓ Stagione disponibile offline"));
 
 
             if (missing > 0) {
 
                 cell.detailTextLabel.text =
                     [NSString stringWithFormat:
-                        @"%ld/%ld offline · %ld in corso · "
-                         "%ld in coda · %ld da scaricare",
+                        NFL(@"%ld/%ld offline · %ld in corso · "
+                         "%ld in coda · %ld da scaricare"),
                         (long)offline,
                         (long)total,
                         (long)active,
@@ -6981,8 +6982,8 @@ NFEnqueueOriginalDownloadForItem(
 
                 cell.detailTextLabel.text =
                     [NSString stringWithFormat:
-                        @"%ld/%ld offline · %ld in corso · "
-                         "%ld in coda",
+                        NFL(@"%ld/%ld offline · %ld in corso · "
+                         "%ld in coda"),
                         (long)offline,
                         (long)total,
                         (long)active,
@@ -6995,7 +6996,7 @@ NFEnqueueOriginalDownloadForItem(
 
                 cell.detailTextLabel.text =
                     [NSString stringWithFormat:
-                        @"%ld/%ld episodi offline",
+                        NFL(@"%ld/%ld episodi offline"),
                         (long)offline,
                         (long)total];
             }
@@ -7012,7 +7013,7 @@ NFEnqueueOriginalDownloadForItem(
             self.episodes[path.row - 1];
 
         NSString *name =
-            episode[@"Name"] ?: @"Episodio";
+            episode[@"Name"] ?: NFL(@"Episodio");
 
         NSNumber *number =
             episode[@"IndexNumber"];
@@ -7020,7 +7021,7 @@ NFEnqueueOriginalDownloadForItem(
         cell.textLabel.text =
             number
                 ? [NSString stringWithFormat:
-                    @"E%@ · %@", number, name]
+                    NFL(@"E%@ · %@"), number, name]
                 : name;
 
 
@@ -7062,14 +7063,14 @@ NFEnqueueOriginalDownloadForItem(
         if (downloaded) {
 
             cell.detailTextLabel.text =
-                @"✓ Disponibile offline";
+                NFL(@"✓ Disponibile offline");
 
         } else if (downloading) {
 
             cell.detailTextLabel.text =
                 queued
-                    ? @"⏳ In coda"
-                    : @"↓ Download in corso";
+                    ? NFL(@"⏳ In coda")
+                    : NFL(@"↓ Download in corso");
 
             cell.detailTextLabel.textColor =
                 NFAccent();
@@ -7082,18 +7083,18 @@ NFEnqueueOriginalDownloadForItem(
             if ([data[@"Played"] boolValue]) {
 
                 cell.detailTextLabel.text =
-                    @"✓ Visto";
+                    NFL(@"✓ Visto");
 
             } else if ([data[@"PlaybackPositionTicks"]
                         longLongValue] > 0) {
 
                 cell.detailTextLabel.text =
-                    @"Da riprendere";
+                    NFL(@"Da riprendere");
 
             } else {
 
                 cell.detailTextLabel.text =
-                    @"Tocca per i dettagli";
+                    NFL(@"Tocca per i dettagli");
             }
         }
 
@@ -7459,7 +7460,7 @@ NFEnqueueOriginalDownloadForItem(
         !title.length) {
 
         title =
-            @"Contenuto";
+            NFL(@"Contenuto");
     }
 
     /*
