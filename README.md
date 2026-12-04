@@ -13,13 +13,13 @@ Prebuilt IPA files are provided in the GitHub Releases section, so you do **not*
 
 Current public release:
 
-- NineFin 0.7.5
+- NineFin 0.8.0
 - Bundle ID: `dev.luke.ninefin`
 - iOS 9.0+
 - ARMv7
 - Prebuilt IPA included in the release assets
 
-NineFin 0.7.5 is the current stable release. It fixes playback reporting on recent Jellyfin servers, makes background downloads survive network errors and force-quits, and keeps offline progress safe. Its prebuilt IPA is available from the latest GitHub Release.
+NineFin 0.8.0 is the current stable release. It adds an English interface and a more conservative transcoding profile for legacy decoders. Its prebuilt IPA is available from the latest GitHub Release.
 
 > On legacy iOS 9 hardware, installation requires a compatible IPA sideload method. A jailbroken device with AppSync Unified is the recommended setup used during NineFin testing.
 
@@ -50,7 +50,14 @@ The screenshots use documentation-only network addresses and contain no private 
 - Offline resume and watched-state tracking, queued safely while the server is unavailable
 - Explicit online synchronization with conflict handling for server progress and completed items
 - Audio-track and subtitle selection
+- English and Italian interface, following the system language
 - iPhone and iPad icon assets for iOS 9
+
+## What's new in 0.8.0
+
+- **English interface**: NineFin follows the system language. Devices set to Italian keep the Italian text; every other language gets English
+- **Safer video transcoding**: the device profile sent to Jellyfin now requests 8-bit H.264 (baseline/main/high), at most 30 fps and stereo AAC. Without these limits a 10-bit source could be transcoded to H.264 High 10, which iOS 9 cannot decode
+- iPad 2 (A5) is limited to 720p and H.264 level 3.1, as specified by Apple; other devices keep 1080p
 
 ## What's new in 0.7.5
 
@@ -132,6 +139,9 @@ NineFin may also be useful to people searching for:
 ## Server security
 
 NineFin permits arbitrary network loads so it can connect to legacy and local Jellyfin deployments. Prefer HTTPS whenever the server supports it, especially outside a trusted local network.
+
+iOS 9 does not trust the current Let's Encrypt root certificate (ISRG Root X1, trusted from iOS 10), so a server using a Let's Encrypt certificate may refuse to connect. Use HTTP on a trusted local network or a certificate from a CA that iOS 9 trusts.
+
 
 ## Project website
 
