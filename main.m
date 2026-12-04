@@ -3,6 +3,8 @@
 #import <Security/Security.h>
 #import <SystemConfiguration/SystemConfiguration.h>
 #import <netinet/in.h>
+#import <sys/sysctl.h>
+
 #import <AVFoundation/AVFoundation.h>
 #import <AVKit/AVKit.h>
 #import "NFDownloadManager.h"
@@ -50,6 +52,35 @@ static NSNumber *NFDefaultSubtitleChoice(void) {
     NSInteger mode = [[NSUserDefaults standardUserDefaults]
         integerForKey:NFSubtitleModeKey];
     return mode == -2 ? nil : @(-1);
+}
+
+static NSDictionary *NFCodecLimit(NSString *property, NSString *value) {
+    return @{ @"Condition": @"LessThanEqual",
+              @"Property": property,
+              @"Value": value,
+              @"IsRequired": @NO };
+}
+
+/*
+ * iPad 2 (iPad2,1-2,4, A5): Apple dichiara H.264 solo fino a
+ * 720p. iPad mini 1 (iPad2,5-2,7) e gli altri reggono 1080p.
+ */
+static BOOL NFLimitedDecoder(void) {
+    static BOOL limited;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        size_t size = 0;
+        sysctlbyname("hw.machine", NULL, &size, NULL, 0);
+        char *machine = size ? malloc(size) : NULL;
+        if (machine && sysctlbyname("hw.machine", machine, &size,
+                                    NULL, 0) == 0) {
+            NSString *model = [NSString stringWithUTF8String:machine];
+            limited = [@[@"iPad2,1", @"iPad2,2", @"iPad2,3",
+                         @"iPad2,4"] containsObject:model];
+        }
+        free(machine);
+    });
+    return limited;
 }
 
 static NSInteger NFStreamingBitrate(void) {
@@ -2134,7 +2165,8 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
                 @"VideoCodec": @"h264",
                 @"AudioCodec": @"aac",
                 @"Protocol": @"hls",
-                @"Context": @"Streaming"
+                @"Context": @"Streaming",
+                @"MaxAudioChannels": @"2"
             },
             @{
                 @"Container": @"mp3",
@@ -2145,27 +2177,39 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
             }
         ],
         /*
-         * Limiti del decoder H.264 dei SoC A5/A5X/A6 (iPad mini 1,
-         * iPhone 4S, iPad 2/3): High profile fino al livello 4.1 e
-         * 1080p. Jellyfin li applica anche all'output del transcode.
+         * Limiti del decoder H.264 dei dispositivi iOS 9 (A5-A9).
+         * Jellyfin li applica anche all'output del transcode:
+         * - 8 bit e profili baseline/main/high: una sorgente HEVC
+         *   10 bit diventerebbe altrimenti H.264 "High 10", che
+         *   AVPlayer non decodifica (video fermo, solo icona play);
+         * - massimo 30 fps e livello 4.1 (3.1 su iPad 2);
+         * - 1080p (720p su iPad 2);
+         * - audio AAC stereo: il 5.1 nel flusso TS non è affidabile.
          */
         @"CodecProfiles": @[
             @{
                 @"Type": @"Video",
                 @"Codec": @"h264",
                 @"Conditions": @[
-                    @{ @"Condition": @"LessThanEqual",
-                       @"Property": @"VideoLevel",
-                       @"Value": @"41",
-                       @"IsRequired": @NO },
-                    @{ @"Condition": @"LessThanEqual",
-                       @"Property": @"Width",
-                       @"Value": @"1920",
-                       @"IsRequired": @NO },
-                    @{ @"Condition": @"LessThanEqual",
-                       @"Property": @"Height",
-                       @"Value": @"1080",
+                    NFCodecLimit(@"VideoLevel",
+                        NFLimitedDecoder() ? @"31" : @"41"),
+                    NFCodecLimit(@"Width",
+                        NFLimitedDecoder() ? @"1280" : @"1920"),
+                    NFCodecLimit(@"Height",
+                        NFLimitedDecoder() ? @"720" : @"1080"),
+                    NFCodecLimit(@"VideoBitDepth", @"8"),
+                    NFCodecLimit(@"VideoFramerate", @"30"),
+                    @{ @"Condition": @"EqualsAny",
+                       @"Property": @"VideoProfile",
+                       @"Value": @"high|main|baseline|constrained baseline",
                        @"IsRequired": @NO }
+                ]
+            },
+            @{
+                @"Type": @"Audio",
+                @"Codec": @"aac",
+                @"Conditions": @[
+                    NFCodecLimit(@"AudioChannels", @"2")
                 ]
             }
         ]
@@ -2205,7 +2249,8 @@ forRowAtIndexPath:(NSIndexPath *)indexPath {
         @"EnableTranscoding": @YES,
         @"AllowVideoStreamCopy": @NO,
         @"AllowAudioStreamCopy": @NO,
-        @"MaxStreamingBitrate": @(NFStreamingBitrate())
+        @"MaxStreamingBitrate": @(NFStreamingBitrate()),
+        @"MaxAudioChannels": @2
     } mutableCopy];
 
     if (sourceId.length) {
